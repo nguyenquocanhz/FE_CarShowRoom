@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AutoShowroom - Trải nghiệm xe hơi đẳng cấp</title>
+    <!-- Vue 3 -->
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Phosphor Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    
+    <!-- Google Fonts cho sự sang trọng -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        gold: {
+                            400: '#e4c878',
+                            500: '#d9b04f',
+                            600: '#c5943b',
+                        },
+                        dark: {
+                            bg: '#050505',
+                            surface: '#111111',
+                            border: '#222222'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Montserrat', 'sans-serif'],
+                        serif: ['Playfair Display', 'serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Tùy chỉnh thanh cuộn */
+        ::-webkit-scrollbar { width: 4px; }
+        ::-webkit-scrollbar-track { background: #050505; }
+        ::-webkit-scrollbar-thumb { background: #333; }
+        ::-webkit-scrollbar-thumb:hover { background: #d9b04f; }
+        
+        .fade-enter-active, .fade-leave-active { transition: opacity 0.5s ease; }
+        .fade-enter-from, .fade-leave-to { opacity: 0; }
+        
+        .slide-up-enter-active, .slide-up-leave-active { transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1); }
+        .slide-up-enter-from, .slide-up-leave-to { opacity: 0; transform: translateY(40px); }
+
+        .glass-panel {
+            background: rgba(17, 17, 17, 0.85);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+    </style>
+</head>
+<body class="bg-dark-bg text-gray-300 font-sans antialiased selection:bg-gold-500 selection:text-black">
+    <div id="app" class="min-h-screen flex flex-col relative overflow-x-hidden">
+        
+        <!-- Navbar -->
+        <header class="glass-panel fixed w-full top-0 z-40 transition-all duration-300">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex justify-between items-center h-24">
+                    <div class="flex items-center gap-3 cursor-pointer group" @click="scrollToTop">
+                        <span class="font-serif font-bold text-3xl tracking-widest text-white uppercase flex items-center gap-2">
+                            <i class="ph ph-crown text-gold-500 text-4xl"></i>
+                            LUX<span class="text-gold-500 font-light">AUTO</span>
+                        </span>
+                    </div>
+                    <nav class="hidden md:flex space-x-10">
+                        <a href="#" class="text-xs text-gray-400 hover:text-gold-500 tracking-[0.2em] uppercase transition-colors">Trang chủ</a>
+                        <a href="#danh-sach-xe" class="text-xs text-gray-400 hover:text-gold-500 tracking-[0.2em] uppercase transition-colors">Bộ sưu tập</a>
+                        <a href="#dich-vu" class="text-xs text-gray-400 hover:text-gold-500 tracking-[0.2em] uppercase transition-colors">Đặc quyền</a>
+                        <a href="#lien-he" class="text-xs text-gray-400 hover:text-gold-500 tracking-[0.2em] uppercase transition-colors">Liên hệ</a>
+                    </nav>
+                    <div>
+                        <button @click="openConsultationModal(null)" class="border border-gold-500 text-gold-500 hover:bg-gold-500 hover:text-black px-8 py-3 text-xs tracking-[0.15em] uppercase transition-all duration-300">
+                            Đặt lịch riêng
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Hero Section -->
+        <section class="relative pt-20 lg:pt-0 lg:h-screen flex items-center bg-black overflow-hidden">
+            <div class="absolute inset-0 z-0">
+                <img src="https://images.unsplash.com/photo-1563720223185-11003d516935?auto=format&fit=crop&q=80&w=2000" alt="Luxury Car" class="w-full h-full object-cover opacity-50" onerror="this.src='https://images.unsplash.com/photo-1603584173870-7f23fdae1b7a?auto=format&fit=crop&q=80&w=2000'">
+                <div class="absolute inset-0 bg-gradient-to-t from-dark-bg via-black/40 to-black/80"></div>
+            </div>
+            
+            <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-32 lg:py-0 w-full text-center">
+                <div class="max-w-4xl mx-auto">
+                    <span class="inline-block text-gold-500 tracking-[0.3em] uppercase text-xs mb-6 font-medium">Bản lĩnh thượng lưu</span>
+                    <h1 class="text-5xl md:text-7xl font-serif text-white leading-tight mb-8 drop-shadow-lg">
+                        Biểu Tượng Của Sự <br>
+                        <span class="italic text-gold-500">Hoàn Mỹ.</span>
+                    </h1>
+                    <p class="text-lg text-gray-400 mb-12 font-light tracking-wide max-w-2xl mx-auto">
+                        Tuyển tập những kiệt tác cơ khí đích thực. Trải nghiệm đặc quyền lái thử dành riêng cho khách hàng VIP.
+                    </p>
+                    <div class="flex flex-col sm:flex-row gap-6 justify-center">
+                        <a href="#danh-sach-xe" class="bg-gold-500 hover:bg-gold-400 text-black px-10 py-4 text-sm tracking-[0.15em] uppercase transition-all duration-300 flex items-center justify-center gap-3">
+                            Khám phá
+                            <i class="ph ph-arrow-down-right text-lg"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Danh sách xe (Product List) -->
+        <section id="danh-sach-xe" class="py-32 bg-dark-bg relative">
+            <!-- Background accent -->
+            <div class="absolute top-0 left-0 w-full h-px bg-gradient-to-r from-transparent via-gold-500/20 to-transparent"></div>
+            
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center max-w-3xl mx-auto mb-20">
+                    <h2 class="text-gold-500 text-sm tracking-[0.3em] uppercase mb-4">Tuyển Tập</h2>
+                    <h3 class="text-4xl md:text-5xl font-serif text-white mb-6">Di Sản Chuyển Động</h3>
+                    <div class="w-12 h-px bg-gold-500 mx-auto"></div>
+                </div>
+
+                <!-- Lọc danh mục -->
+                <div class="flex justify-center gap-6 mb-16 border-b border-dark-border pb-4">
+                    <button v-for="category in categories" :key="category.id" 
+                            @click="activeCategory = category.id"
+                            :class="['text-xs tracking-[0.15em] uppercase pb-4 relative transition-all duration-300', 
+                                     activeCategory === category.id ? 'text-gold-500' : 'text-gray-500 hover:text-gray-300']">
+                        {{ category.name }}
+                        <span v-if="activeCategory === category.id" class="absolute bottom-0 left-0 w-full h-[1px] bg-gold-500"></span>
+                    </button>
+                </div>
+
+                <!-- Grid Xe -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-10">
+                    <div v-for="car in filteredCars" :key="car.id" class="group bg-dark-surface border border-dark-border hover:border-gold-500/30 transition-all duration-500 flex flex-col relative overflow-hidden">
+                        <div class="relative h-[400px] overflow-hidden bg-black">
+                            <img :src="car.image" :alt="car.name" class="w-full h-full object-cover opacity-80 group-hover:opacity-100 group-hover:scale-105 transition-all duration-700 ease-in-out">
+                            <div class="absolute inset-0 bg-gradient-to-t from-dark-surface to-transparent opacity-80"></div>
+                        </div>
+                        
+                        <div class="p-10 flex-1 flex flex-col relative -mt-32 z-10">
+                            <div class="flex justify-between items-end mb-4">
+                                <h4 class="text-3xl font-serif text-white group-hover:text-gold-500 transition-colors">{{ car.name }}</h4>
+                            </div>
+                            <p class="text-gold-500 tracking-widest text-lg mb-8 font-light">{{ formatPrice(car.price) }} <span class="text-xs text-gray-500">VNĐ</span></p>
+                            
+                            <div class="grid grid-cols-2 gap-y-4 gap-x-8 mb-10 border-t border-b border-dark-border py-6 mt-auto">
+                                <div class="flex flex-col gap-1">
+                                    <span class="text-[10px] text-gray-500 uppercase tracking-widest">Động cơ</span>
+                                    <span class="text-sm text-gray-300">{{ car.specs.engine }}</span>
+                                </div>
+                                <div class="flex flex-col gap-1">
+                                    <span class="text-[10px] text-gray-500 uppercase tracking-widest">Sức mạnh</span>
+                                    <span class="text-sm text-gray-300">{{ car.specs.hp }} HP</span>
+                                </div>
+                                <div class="flex flex-col gap-1">
+                                    <span class="text-[10px] text-gray-500 uppercase tracking-widest">Nhiên liệu</span>
+                                    <span class="text-sm text-gray-300">{{ car.specs.fuel }}</span>
+                                </div>
+                                <div class="flex flex-col gap-1">
+                                    <span class="text-[10px] text-gray-500 uppercase tracking-widest">Hộp số</span>
+                                    <span class="text-sm text-gray-300">{{ car.specs.transmission }}</span>
+                                </div>
+                            </div>
+                            
+                            <div class="flex gap-4">
+                                <button @click="openConsultationModal(car)" class="flex-1 bg-white text-black hover:bg-gold-500 py-4 text-xs tracking-[0.1em] uppercase transition-colors">
+                                    Đăng ký lái thử
+                                </button>
+                                <button @click="openDetails(car)" class="w-14 flex items-center justify-center border border-dark-border hover:border-gold-500 text-gray-400 hover:text-gold-500 transition-colors">
+                                    <i class="ph ph-arrow-right text-xl"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="bg-black py-20 border-t border-dark-border mt-auto">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 md:grid-cols-3 gap-16">
+                <div>
+                    <div class="flex items-center gap-2 mb-8">
+                        <i class="ph ph-crown text-3xl text-gold-500"></i>
+                        <span class="font-serif font-bold text-2xl text-white tracking-widest uppercase">Lux<span class="text-gold-500 font-light">Auto</span></span>
+                    </div>
+                    <p class="text-sm text-gray-500 leading-relaxed font-light">Định chuẩn sự xa xỉ. Đại lý phân phối chính thức các dòng xe siêu sang và xe thể thao đẳng cấp nhất toàn cầu.</p>
+                </div>
+                <div>
+                    <h4 class="text-white font-serif tracking-widest mb-8 uppercase text-sm">Liên hệ VIP</h4>
+                    <ul class="space-y-4 text-sm text-gray-500 font-light">
+                        <li class="flex items-start gap-4"><i class="ph ph-map-pin text-gold-500 text-lg"></i> Tháp Tài Chính, Quận 1, TP. HCM</li>
+                        <li class="flex items-center gap-4"><i class="ph ph-phone text-gold-500 text-lg"></i> +84 999 999 999</li>
+                        <li class="flex items-center gap-4"><i class="ph ph-envelope-simple text-gold-500 text-lg"></i> concierge@luxauto.com</li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="text-white font-serif tracking-widest mb-8 uppercase text-sm">Dịch vụ</h4>
+                    <ul class="space-y-4 text-sm text-gray-500 font-light">
+                        <li>Cá nhân hóa Bespoke</li>
+                        <li>Bảo dưỡng chuyên sâu</li>
+                        <li>Ký gửi xe hạng sang</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-20 pt-8 border-t border-dark-border flex flex-col md:flex-row justify-between items-center text-xs text-gray-600 tracking-wider">
+                <p>&copy; 2026 LUXAUTO. ĐỘC QUYỀN PHÂN PHỐI.</p>
+                <div class="flex gap-4 mt-4 md:mt-0">
+                    <a href="#" class="hover:text-gold-500 transition-colors">ĐIỀU KHOẢN</a>
+                    <a href="#" class="hover:text-gold-500 transition-colors">BẢO MẬT</a>
+                </div>
+            </div>
+        </footer>
+
+        <!-- ================= MODALS & OVERLAYS ================= -->
+
+        <!-- Modal Đặt lịch -->
+        <transition name="fade">
+            <div v-if="isModalOpen" class="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6">
+                <!-- Backdrop -->
+                <div class="absolute inset-0 bg-black/80 backdrop-blur-md" @click="closeModal"></div>
+                
+                <!-- Modal Content -->
+                <transition name="slide-up">
+                    <div v-if="isModalOpen" class="relative bg-dark-surface border border-dark-border w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden shadow-[0_0_50px_rgba(0,0,0,0.5)]">
+                        
+                        <!-- Modal Header -->
+                        <div class="flex justify-between items-center p-8 border-b border-dark-border">
+                            <div>
+                                <h3 class="text-2xl font-serif text-white tracking-wide">Yêu cầu Đặc Quyền</h3>
+                                <p class="text-xs text-gold-500 mt-2 tracking-widest uppercase">Dịch vụ hỗ trợ cá nhân 24/7</p>
+                            </div>
+                            <button @click="closeModal" class="text-gray-500 hover:text-gold-500 transition-colors">
+                                <i class="ph ph-x text-2xl"></i>
+                            </button>
+                        </div>
+
+                        <!-- Modal Body -->
+                        <div class="p-8 overflow-y-auto custom-scrollbar flex-1">
+                            
+                            <!-- Hiển thị xe đang chọn -->
+                            <div v-if="formData.selectedCarId" class="mb-8 p-5 bg-dark-bg border border-dark-border flex items-center gap-5 relative overflow-hidden">
+                                <div class="absolute right-0 top-0 bottom-0 w-1/3 bg-gradient-to-l from-gold-500/10 to-transparent"></div>
+                                <img :src="getSelectedCarInfo()?.image" class="w-24 h-16 object-cover relative z-10 opacity-90">
+                                <div class="relative z-10">
+                                    <p class="text-[10px] text-gray-500 uppercase tracking-widest mb-1">Kiệt tác quan tâm</p>
+                                    <p class="font-serif text-xl text-white">{{ getSelectedCarInfo()?.name }}</p>
+                                </div>
+                                <button @click="formData.selectedCarId = ''" class="ml-auto text-xs text-gold-500 hover:text-white uppercase tracking-wider relative z-10">Thay đổi</button>
+                            </div>
+
+                            <form @submit.prevent="submitForm" class="space-y-6">
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                    <div>
+                                        <label class="block text-xs font-light text-gray-400 mb-2 uppercase tracking-wider">Danh xưng & Họ tên <span class="text-gold-500">*</span></label>
+                                        <input v-model="formData.name" type="text" required class="w-full bg-dark-bg border border-dark-border text-white px-5 py-3.5 focus:outline-none focus:border-gold-500 transition-colors font-light text-sm" placeholder="VD: Mr. Trần">
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-light text-gray-400 mb-2 uppercase tracking-wider">Điện thoại liên hệ <span class="text-gold-500">*</span></label>
+                                        <input v-model="formData.phone" type="tel" required pattern="[0-9]{10,11}" class="w-full bg-dark-bg border border-dark-border text-white px-5 py-3.5 focus:outline-none focus:border-gold-500 transition-colors font-light text-sm" placeholder="090...">
+                                    </div>
+                                </div>
+
+                                <div v-if="!formData.selectedCarId">
+                                    <label class="block text-xs font-light text-gray-400 mb-2 uppercase tracking-wider">Kiệt tác quan tâm</label>
+                                    <div class="relative">
+                                        <select v-model="formData.selectedCarId" class="w-full bg-dark-bg border border-dark-border text-white px-5 py-3.5 focus:outline-none focus:border-gold-500 transition-colors appearance-none font-light text-sm">
+                                            <option value="" class="text-gray-500">-- Vui lòng lựa chọn --</option>
+                                            <option v-for="car in cars" :key="car.id" :value="car.id">{{ car.name }}</option>
+                                        </select>
+                                        <div class="absolute inset-y-0 right-0 pr-4 flex items-center pointer-events-none">
+                                            <i class="ph ph-caret-down text-gold-500"></i>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div>
+                                    <label class="block text-xs font-light text-gray-400 mb-3 uppercase tracking-wider">Dịch vụ yêu cầu</label>
+                                    <div class="flex gap-4">
+                                        <label class="flex-1 cursor-pointer">
+                                            <input type="radio" v-model="formData.requestType" value="TuVan" class="peer sr-only">
+                                            <div class="border border-dark-border bg-dark-bg p-5 text-center hover:border-gray-500 peer-checked:border-gold-500 peer-checked:bg-gold-500/5 transition-all">
+                                                <i class="ph ph-diamond text-2xl mb-2 text-gray-400 peer-checked:text-gold-500"></i>
+                                                <div class="font-light text-xs uppercase tracking-wider text-gray-300 peer-checked:text-gold-500">Tư vấn Bespoke</div>
+                                            </div>
+                                        </label>
+                                        <label class="flex-1 cursor-pointer">
+                                            <input type="radio" v-model="formData.requestType" value="LaiThu" class="peer sr-only">
+                                            <div class="border border-dark-border bg-dark-bg p-5 text-center hover:border-gray-500 peer-checked:border-gold-500 peer-checked:bg-gold-500/5 transition-all">
+                                                <i class="ph ph-steering-wheel text-2xl mb-2 text-gray-400 peer-checked:text-gold-500"></i>
+                                                <div class="font-light text-xs uppercase tracking-wider text-gray-300 peer-checked:text-gold-500">Trải nghiệm Lái</div>
+                                            </div>
+                                        </label>
+                                    </div>
+                                </div>
+
+                                <div>
+                                    <label class="block text-xs font-light text-gray-400 mb-2 uppercase tracking-wider">Thông điệp</label>
+                                    <textarea v-model="formData.note" rows="3" class="w-full bg-dark-bg border border-dark-border text-white px-5 py-3.5 focus:outline-none focus:border-gold-500 transition-colors resize-none font-light text-sm" placeholder="Để lại yêu cầu đặc biệt của quý khách..."></textarea>
+                                </div>
+
+                                <div class="pt-6 border-t border-dark-border flex justify-end gap-4 mt-8">
+                                    <button type="button" @click="closeModal" class="px-8 py-3.5 text-xs text-gray-400 hover:text-white uppercase tracking-widest transition-colors">Từ chối</button>
+                                    <button type="submit" :disabled="isSubmitting" class="bg-gold-500 hover:bg-gold-400 text-black px-10 py-3.5 text-xs font-medium uppercase tracking-widest transition-colors flex items-center justify-center min-w-[180px] disabled:opacity-50">
+                                        <i v-if="isSubmitting" class="ph ph-spinner animate-spin text-lg mr-2"></i>
+                                        {{ isSubmitting ? 'Đang gửi...' : 'Gửi yêu cầu' }}
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </transition>
+            </div>
+        </transition>
+
+        <!-- Toast Notification -->
+        <transition name="slide-up">
+            <div v-if="toast.show" class="fixed bottom-8 right-8 z-[60] bg-dark-surface border border-gold-500/30 shadow-[0_10px_40px_rgba(0,0,0,0.8)] p-5 max-w-md flex items-start gap-4">
+                <div class="text-gold-500 flex-shrink-0 mt-0.5">
+                    <i class="ph ph-check-circle text-2xl"></i>
+                </div>
+                <div>
+                    <h4 class="font-serif text-white text-lg">{{ toast.title }}</h4>
+                    <p class="text-sm text-gray-400 mt-1 font-light">{{ toast.message }}</p>
+                </div>
+                <button @click="toast.show = false" class="text-gray-500 hover:text-gold-500 ml-auto transition-colors">
+                    <i class="ph ph-x"></i>
+                </button>
+            </div>
+        </transition>
+
+    </div>
+
+    <script>
+        const { createApp, ref, computed } = Vue;
+
+        createApp({
+            setup() {
+                // Mock Data Danh mục
+                const categories = ref([
+                    { id: 'all', name: 'Tất cả' },
+                    { id: 'sedan', name: 'Luxury Sedan' },
+                    { id: 'suv', name: 'Luxury SUV' },
+                    { id: 'sport', name: 'Super Sport' }
+                ]);
+                const activeCategory = ref('all');
+
+                // Mock Data Sản phẩm (CMS)
+                const cars = ref([
+                    {
+                        id: 'car-1',
+                        name: 'Rolls-Royce Phantom',
+                        type: 'sedan',
+                        price: 45500000000,
+                        image: 'https://images.unsplash.com/photo-1633509653715-f62cefa0a233?auto=format&fit=crop&q=80&w=800',
+                        specs: { engine: '6.75L V12', hp: 563, fuel: 'Xăng', transmission: '8-Speed AT' }
+                    },
+                    {
+                        id: 'car-2',
+                        name: 'Mercedes-Maybach GLS',
+                        type: 'suv',
+                        price: 11500000000,
+                        image: 'https://images.unsplash.com/photo-1618843479313-40f8afb4b4d8?auto=format&fit=crop&q=80&w=800',
+                        specs: { engine: '4.0L V8 BiTurbo', hp: 557, fuel: 'Xăng Hybrid', transmission: '9G-TRONIC' }
+                    },
+                    {
+                        id: 'car-3',
+                        name: 'Porsche 911 GT3',
+                        type: 'sport',
+                        price: 16800000000,
+                        image: 'https://images.unsplash.com/photo-1503376760302-7c5aaffc83f0?auto=format&fit=crop&q=80&w=800',
+                        specs: { engine: '4.0L Flat-6', hp: 502, fuel: 'Xăng', transmission: '7-Speed PDK' }
+                    },
+                    {
+                        id: 'car-4',
+                        name: 'Bentley Flying Spur',
+                        type: 'sedan',
+                        price: 19500000000,
+                        image: 'https://images.unsplash.com/photo-1550422731-0eb1a57c5e25?auto=format&fit=crop&q=80&w=800',
+                        specs: { engine: '6.0L W12', hp: 626, fuel: 'Xăng', transmission: '8-Speed Dual-Clutch' }
+                    }
+                ]);
+
+                // Lọc xe theo danh mục
+                const filteredCars = computed(() => {
+                    if (activeCategory.value === 'all') return cars.value;
+                    return cars.value.filter(car => car.type === activeCategory.value);
+                });
+
+                // Format tiền tệ VNĐ
+                const formatPrice = (price) => {
+                    return new Intl.NumberFormat('vi-VN').format(price);
+                };
+
+                // State cho Modal Form (Lead Generation Flow)
+                const isModalOpen = ref(false);
+                const isSubmitting = ref(false);
+                const formData = ref({
+                    name: '',
+                    phone: '',
+                    selectedCarId: '',
+                    requestType: 'TuVan', // TuVan hoặc LaiThu
+                    note: ''
+                });
+
+                // State cho Toast
+                const toast = ref({ show: false, title: '', message: '' });
+
+                // Mở Modal đặt lịch
+                const openConsultationModal = (car) => {
+                    formData.value.selectedCarId = car ? car.id : '';
+                    isModalOpen.value = true;
+                    document.body.style.overflow = 'hidden'; // Chống cuộn body
+                };
+
+                // Đóng modal
+                const closeModal = () => {
+                    isModalOpen.value = false;
+                    document.body.style.overflow = '';
+                    // Reset form sau khi đóng
+                    setTimeout(() => {
+                        formData.value = { name: '', phone: '', selectedCarId: '', requestType: 'TuVan', note: '' };
+                    }, 300);
+                };
+
+                // Lấy thông tin xe đang chọn để hiển thị trong form
+                const getSelectedCarInfo = () => {
+                    if (!formData.value.selectedCarId) return null;
+                    return cars.value.find(c => c.id === formData.value.selectedCarId);
+                };
+
+                // Xử lý gửi form (Bắt đầu flow BPMN)
+                const submitForm = () => {
+                    isSubmitting.value = true;
+                    
+                    // Giả lập API call mất 1.5 giây
+                    setTimeout(() => {
+                        console.log("Dữ liệu Lead đã gửi tới hệ thống:", formData.value);
+                        
+                        // Ở thực tế: Gửi data lên Backend (Lưu Database -> Trạng thái 'Mới')
+                        // Alert Admin có yêu cầu mới...
+
+                        isSubmitting.value = false;
+                        closeModal();
+                        
+                        // Show thông báo thành công cho Client
+                        showToast(
+                            'Gửi yêu cầu thành công!', 
+                            'Cảm ơn bạn đã quan tâm. Chuyên viên tư vấn của chúng tôi sẽ liên hệ sớm nhất.'
+                        );
+                    }, 1500);
+                };
+
+                // Hiển thị Toast message
+                const showToast = (title, message) => {
+                    toast.value = { show: true, title, message };
+                    setTimeout(() => {
+                        toast.value.show = false;
+                    }, 5000);
+                };
+
+                // Nút cuộn lên top
+                const scrollToTop = () => {
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                };
+
+                // Action xem chi tiết (Mô phỏng)
+                const openDetails = (car) => {
+                    alert(`Tính năng đang phát triển: Xem chi tiết xe ${car.name}`);
+                };
+
+                return {
+                    categories,
+                    activeCategory,
+                    cars,
+                    filteredCars,
+                    formatPrice,
+                    isModalOpen,
+                    isSubmitting,
+                    formData,
+                    toast,
+                    openConsultationModal,
+                    closeModal,
+                    getSelectedCarInfo,
+                    submitForm,
+                    scrollToTop,
+                    openDetails
+                };
+            }
+        }).mount('#app');
+    </script>
+</body>
+</html>
